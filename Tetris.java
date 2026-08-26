@@ -924,6 +924,47 @@ public class Tetris extends JPanel implements ActionListener, KeyListener {
     public void keyTyped(KeyEvent e) {
     }
 
+    // ========================================================
+    // MÉTODO PRINCIPAL
+    // ========================================================
+
+    /**
+     * Punto de entrada de la aplicación.
+     *
+     * Crea la ventana principal y agrega el panel
+     * donde se ejecutará el juego.
+     */
+
     public static void main(String[] args) {
+
+        // Crea la ventana principal.
+        JFrame ventana = new JFrame("Tetris");
+
+        // Crea una instancia del juego.
+        Tetris juego = new Tetris();
+
+        // Agrega el panel del juego a la ventana.
+        ventana.add(juego);
+
+        // Ajusta automáticamente el tamaño de la ventana
+        // según las dimensiones del panel.
+        ventana.pack();
+
+        // Define la operación al cerrar la ventana.
+        ventana.setDefaultCloseOperation(
+                JFrame.EXIT_ON_CLOSE);
+
+        // Centra la ventana en la pantalla.
+        ventana.setLocationRelativeTo(null);
+
+        // Impide modificar manualmente el tamaño.
+        ventana.setResizable(false);
+
+        // Hace visible la ventana.
+        ventana.setVisible(true);
+
+        // Solicita el foco para recibir eventos del teclado.
+        juego.requestFocusInWindow();
     }
+
 }
