@@ -601,6 +601,232 @@ public class Tetris extends JPanel implements ActionListener, KeyListener {
         repaint();
     }
 
+    // ========================================================
+    // REINICIO DEL JUEGO
+    // ========================================================
+
+    /**
+     * Restablece todos los valores del juego
+     * y comienza una nueva partida.
+     */
+    private void reiniciar() {
+
+        // Crea un tablero completamente vacío.
+        tablero = new int[FILAS][COLUMNAS];
+
+        // Restablece la puntuación.
+        puntuacion = 0;
+
+        // Restablece las líneas eliminadas.
+        lineas = 0;
+
+        // Restablece el nivel.
+        nivel = 1;
+
+        // Desactiva el estado de Game Over.
+        gameOver = false;
+
+        // Restablece la velocidad inicial.
+        timer.setDelay(500);
+
+        // Inicia nuevamente el temporizador.
+        timer.start();
+
+        // Genera una nueva pieza.
+        nuevaPieza();
+
+        repaint();
+    }
+
+    // ========================================================
+    // REPRESENTACIÓN GRÁFICA
+    // ========================================================
+
+    /**
+     * Método responsable de dibujar todos los elementos
+     * visuales del juego.
+     *
+     * Este método es llamado automáticamente por Swing
+     * cuando el componente necesita ser actualizado.
+     */
+    @Override
+    protected void paintComponent(Graphics g) {
+
+        // Limpia el área antes de dibujar nuevamente.
+        super.paintComponent(g);
+
+        // ----------------------------------------------------
+        // DIBUJO DEL TABLERO
+        // ----------------------------------------------------
+
+        for (int fila = 0; fila < FILAS; fila++) {
+
+            for (int columna = 0; columna < COLUMNAS; columna++) {
+
+                int valor = tablero[fila][columna];
+
+                // Si la celda está ocupada,
+                // dibuja la pieza correspondiente.
+                if (valor != 0) {
+
+                    dibujarCelda(
+                            g,
+                            columna,
+                            fila,
+                            colores[valor]);
+
+                } else {
+
+                    // Dibuja la cuadrícula para mostrar
+                    // visualmente las posiciones disponibles.
+                    g.setColor(Color.DARK_GRAY);
+
+                    g.drawRect(
+                            columna * TAM_CELDA,
+                            fila * TAM_CELDA,
+                            TAM_CELDA,
+                            TAM_CELDA);
+                }
+            }
+        }
+
+        // ----------------------------------------------------
+        // DIBUJO DE LA PIEZA ACTUAL
+        // ----------------------------------------------------
+
+        if (!gameOver) {
+
+            for (int fila = 0; fila < pieza.length; fila++) {
+
+                for (int columna = 0; columna < pieza[fila].length; columna++) {
+
+                    if (pieza[fila][columna] != 0) {
+
+                        dibujarCelda(
+                                g,
+                                piezaX + columna,
+                                piezaY + fila,
+                                colores[pieza[fila][columna]]);
+                    }
+                }
+            }
+        }
+
+        // ----------------------------------------------------
+        // MENSAJE DE GAME OVER
+        // ----------------------------------------------------
+
+        if (gameOver) {
+
+            g.setColor(Color.WHITE);
+
+            g.setFont(
+                    new Font(
+                            "Arial",
+                            Font.BOLD,
+                            28));
+
+            g.drawString(
+                    "GAME OVER",
+                    65,
+                    260);
+
+            g.setFont(
+                    new Font(
+                            "Arial",
+                            Font.PLAIN,
+                            16));
+
+            g.drawString(
+                    "Presiona R para reiniciar",
+                    55,
+                    290);
+        }
+
+        // ----------------------------------------------------
+        // INFORMACIÓN DE LA PARTIDA
+        // ----------------------------------------------------
+
+        g.setColor(Color.WHITE);
+
+        g.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        14));
+
+        g.drawString(
+                "Puntos: " + puntuacion,
+                5,
+                15);
+
+        g.drawString(
+                "Nivel: " + nivel,
+                220,
+                15);
+    }
+
+    // ========================================================
+    // DIBUJO DE UNA CELDA
+    // ========================================================
+
+    /**
+     * Dibuja una celda individual del tablero.
+     *
+     * @param g       objeto utilizado para realizar el dibujo
+     * @param columna posición horizontal
+     * @param fila    posición vertical
+     * @param color   color de la celda
+     */
+    private void dibujarCelda(
+            Graphics g,
+            int columna,
+            int fila,
+            Color color) {
+
+        // Convierte la posición de la matriz
+        // en coordenadas de pantalla.
+        int x = columna * TAM_CELDA;
+        int y = fila * TAM_CELDA;
+
+        // Define el color de relleno.
+        g.setColor(color);
+
+        // Dibuja el cuadrado.
+        g.fillRect(
+                x,
+                y,
+                TAM_CELDA,
+                TAM_CELDA);
+
+        // Dibuja el borde para separar las celdas.
+        g.setColor(Color.BLACK);
+
+        g.drawRect(
+                x,
+                y,
+                TAM_CELDA,
+                TAM_CELDA);
+    }
+
+    // ========================================================
+    // EVENTO DEL TEMPORIZADOR
+    // ========================================================
+
+    /**
+     * Método ejecutado automáticamente por el Timer.
+     *
+     * Su función es hacer que la pieza descienda
+     * de forma automática.
+     */
+    @Override
+    public void actionPerformed(ActionEvent e) {
+
+        if (!gameOver) {
+            bajarPieza();
+        }
+    }
+
     public static void main(String[] args) {
     }
 }
