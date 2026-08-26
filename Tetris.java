@@ -415,6 +415,192 @@ public class Tetris extends JPanel implements ActionListener, KeyListener {
      * Copia las celdas ocupadas de la pieza actual
      * dentro de la matriz permanente del tablero.
      */
+
+    private void fijarPieza() {
+
+        // Recorre las filas de la pieza.
+        for (int fila = 0; fila < pieza.length; fila++) {
+
+            // Recorre las columnas de la pieza.
+            for (int columna = 0; columna < pieza[fila].length; columna++) {
+
+                // Ignora las posiciones vacías.
+                if (pieza[fila][columna] != 0) {
+
+                    // Calcula la posición correspondiente
+                    // dentro del tablero.
+                    int y = piezaY + fila;
+                    int x = piezaX + columna;
+
+                    // Verifica que la posición sea válida.
+                    if (y >= 0 && y < FILAS &&
+                            x >= 0 && x < COLUMNAS) {
+
+                        // Guarda el tipo de pieza en el tablero.
+                        tablero[y][x] = pieza[fila][columna];
+                    }
+                }
+            }
+        }
+    }
+
+    // ========================================================
+    // ELIMINACIÓN DE LÍNEAS COMPLETAS
+    // ========================================================
+
+    /**
+     * Busca líneas completamente ocupadas y las elimina.
+     *
+     * Después de eliminar una línea, todas las líneas superiores
+     * se desplazan una posición hacia abajo.
+     *
+     * También actualiza:
+     * - Puntuación.
+     * - Número de líneas.
+     * - Nivel.
+     * - Velocidad del juego.
+     */
+    private void eliminarLineas() {
+
+        int lineasEliminadas = 0;
+
+        // Comienza desde la última fila porque las líneas
+        // completas normalmente se encuentran en la parte inferior.
+        for (int fila = FILAS - 1; fila >= 0; fila--) {
+
+            boolean completa = true;
+
+            // Comprueba todas las columnas de la fila.
+            for (int columna = 0; columna < COLUMNAS; columna++) {
+
+                // Si existe una celda vacía,
+                // la línea no está completa.
+                if (tablero[fila][columna] == 0) {
+
+                    completa = false;
+                    break;
+                }
+            }
+
+            // Si todas las celdas están ocupadas,
+            // elimina la línea.
+            if (completa) {
+
+                lineasEliminadas++;
+
+                // Desplaza todas las filas superiores
+                // una posición hacia abajo.
+                for (int f = fila; f > 0; f--) {
+
+                    for (int c = 0; c < COLUMNAS; c++) {
+
+                        tablero[f][c] = tablero[f - 1][c];
+                    }
+                }
+
+                // Limpia la primera fila del tablero.
+                for (int c = 0; c < COLUMNAS; c++) {
+                    tablero[0][c] = 0;
+                }
+
+                // Vuelve a comprobar la misma fila porque
+                // una nueva línea puede haber ocupado su posición.
+                fila++;
+            }
+        }
+
+        // Si se eliminó al menos una línea,
+        // actualiza el sistema de puntuación.
+        if (lineasEliminadas > 0) {
+
+            // Acumula el número total de líneas eliminadas.
+            lineas += lineasEliminadas;
+
+            // Calcula la puntuación según el nivel actual.
+            puntuacion += lineasEliminadas * 100 * nivel;
+
+            // Cada 10 líneas aumenta el nivel.
+            nivel = lineas / 10 + 1;
+
+            // Reduce el intervalo del temporizador
+            // para aumentar progresivamente la dificultad.
+            int velocidad = Math.max(
+                    100,
+                    500 - (nivel - 1) * 50);
+
+            timer.setDelay(velocidad);
+        }
+    }
+
+    // ========================================================
+    // MOVIMIENTO HORIZONTAL
+    // ========================================================
+
+    /**
+     * Intenta mover la pieza una posición hacia la izquierda.
+     */
+    private void moverIzquierda() {
+
+        // Solo permite el movimiento si no existe colisión.
+        if (!colisiona(pieza, piezaX - 1, piezaY)) {
+            piezaX--;
+        }
+
+        repaint();
+    }
+
+    /**
+     * Intenta mover la pieza una posición hacia la derecha.
+     */
+    private void moverDerecha() {
+
+        // Solo permite el movimiento si no existe colisión.
+        if (!colisiona(pieza, piezaX + 1, piezaY)) {
+            piezaX++;
+        }
+
+        repaint();
+    }
+
+    // ========================================================
+    // ROTACIÓN DE LA PIEZA
+    // ========================================================
+
+    /**
+     * Gira la matriz de la pieza 90 grados en sentido horario.
+     *
+     * La rotación se realiza utilizando una nueva matriz
+     * con las dimensiones invertidas.
+     */
+    private void rotarPieza() {
+
+        // Dimensiones originales de la pieza.
+        int filas = pieza.length;
+        int columnas = pieza[0].length;
+
+        // En una rotación de 90 grados,
+        // las filas se convierten en columnas.
+        int[][] rotada = new int[columnas][filas];
+
+        // Recorre la matriz original.
+        for (int fila = 0; fila < filas; fila++) {
+
+            for (int columna = 0; columna < columnas; columna++) {
+
+                // Fórmula para rotación de una matriz 90°.
+                rotada[columna][filas - 1 - fila] = pieza[fila][columna];
+            }
+        }
+
+        // La rotación solo se aplica si la nueva posición
+        // no genera una colisión.
+        if (!colisiona(rotada, piezaX, piezaY)) {
+            pieza = rotada;
+        }
+
+        repaint();
+    }
+
     public static void main(String[] args) {
     }
 }
