@@ -827,6 +827,103 @@ public class Tetris extends JPanel implements ActionListener, KeyListener {
         }
     }
 
+    // ========================================================
+    // CONTROL DEL TECLADO
+    // ========================================================
+
+    /**
+     * Procesa las teclas presionadas por el jugador.
+     *
+     * Controles:
+     *
+     * Flecha izquierda -> mover izquierda
+     * Flecha derecha -> mover derecha
+     * Flecha abajo -> acelerar caída
+     * Flecha arriba -> rotar pieza
+     * Espacio -> caída instantánea
+     * R -> reiniciar después de Game Over
+     */
+    @Override
+    public void keyPressed(KeyEvent e) {
+
+        // Si el juego terminó, solamente permite
+        // utilizar la tecla R para reiniciar.
+        if (gameOver) {
+
+            if (e.getKeyCode() == KeyEvent.VK_R) {
+                reiniciar();
+            }
+
+            return;
+        }
+
+        // Determina qué acción realizar
+        // según la tecla presionada.
+        switch (e.getKeyCode()) {
+
+            // Movimiento hacia la izquierda.
+            case KeyEvent.VK_LEFT:
+                moverIzquierda();
+                break;
+
+            // Movimiento hacia la derecha.
+            case KeyEvent.VK_RIGHT:
+                moverDerecha();
+                break;
+
+            // Descenso manual de una posición.
+            case KeyEvent.VK_DOWN:
+                bajarPieza();
+                break;
+
+            // Rotación de la pieza.
+            case KeyEvent.VK_UP:
+                rotarPieza();
+                break;
+
+            // Caída instantánea.
+            case KeyEvent.VK_SPACE:
+
+                // Continúa bajando mientras no exista
+                // una colisión en la siguiente posición.
+                while (!colisiona(
+                        pieza,
+                        piezaX,
+                        piezaY + 1)) {
+
+                    piezaY++;
+                }
+
+                // Fija la pieza después de llegar
+                // a la posición más baja posible.
+                bajarPieza();
+
+                break;
+        }
+    }
+
+    // ========================================================
+    // MÉTODOS REQUERIDOS POR KEYLISTENER
+    // ========================================================
+
+    /**
+     * Se ejecuta cuando se libera una tecla.
+     *
+     * No se necesita ninguna acción específica en este juego.
+     */
+    @Override
+    public void keyReleased(KeyEvent e) {
+    }
+
+    /**
+     * Se ejecuta cuando se escribe un carácter.
+     *
+     * No se necesita ninguna acción específica en este juego.
+     */
+    @Override
+    public void keyTyped(KeyEvent e) {
+    }
+
     public static void main(String[] args) {
     }
 }
